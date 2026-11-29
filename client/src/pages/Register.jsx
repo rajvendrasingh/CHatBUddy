@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Eye, EyeOff, MessageSquare, User, Mail, Lock, AtSign } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton.jsx';
 import toast from 'react-hot-toast';
 
 const schema = z.object({
@@ -57,8 +58,9 @@ const InputField = ({ register, name, label, type = 'text', icon: Icon, error, s
 const Register = () => {
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const { register: authRegister } = useAuth();
+  const { register: authRegister, googleSignIn } = useAuth();
   const navigate = useNavigate();
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
@@ -76,6 +78,19 @@ const Register = () => {
       navigate('/chat');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
+    }
+  };
+
+  const onGoogleSuccess = async (credential) => {
+    setIsGoogleSubmitting(true);
+    try {
+      await googleSignIn(credential);
+      toast.success('Account ready! Welcome to ChatBuddy 🎉');
+      navigate('/chat');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -113,6 +128,19 @@ const Register = () => {
               {isSubmitting ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-text-secondary">
+            <div className="h-px flex-1 bg-dark-border" />
+            <span>or sign up with</span>
+            <div className="h-px flex-1 bg-dark-border" />
+          </div>
+          <div className="flex justify-center">
+            <GoogleSignInButton
+              onSuccess={onGoogleSuccess}
+              onError={(error) => toast.error(error.message)}
+              disabled={isSubmitting || isGoogleSubmitting}
+            />
+          </div>
 
           <p className="text-center text-text-secondary text-sm mt-6">
             Already have an account?{' '}

@@ -60,12 +60,33 @@ npm run dev        # starts on http://localhost:5173
 | CLOUDINARY_API_KEY | ✅ for uploads | Cloudinary API key |
 | CLOUDINARY_API_SECRET | ✅ for uploads | Cloudinary API secret |
 | CLIENT_URL | ✅ | Frontend URL (default: http://localhost:5173) |
+| GOOGLE_CLIENT_ID | for Google sign-in | Google OAuth web client ID |
+
+For local Google sign-in, copy `client/.env.example` to `client/.env` and set
+`VITE_GOOGLE_CLIENT_ID` to the same web client ID.
+
+### Google sign-in setup
+
+Create a Google OAuth 2.0 Client ID for a Web application in Google Cloud Console.
+Add `http://localhost:5173` and your production frontend origin (for example,
+`https://chatbuddy1.netlify.app`) as authorized JavaScript origins. No redirect URI
+or client secret is used by this sign-in flow.
+
+Set the client ID in both places:
+
+- `GOOGLE_CLIENT_ID` in the backend environment
+- `VITE_GOOGLE_CLIENT_ID` in the frontend environment (Netlify build environment
+  for production)
+
+The backend verifies Google's ID token before creating or signing in a user.
+Google sign-in does not silently link to an existing password account; use that
+account's email and password to sign in.
 
 ---
 
 ## Features Implemented
 
-- ✅ Register / Login / Logout
+- ✅ Register / Login / Logout, including Google sign-in
 - ✅ JWT access + refresh token rotation
 - ✅ Forgot/Reset password
 - ✅ Protected frontend routes
@@ -128,6 +149,7 @@ Set these environment variables in the Netlify site settings before deploying:
 |---|---|---|
 | `VITE_API_URL` | `https://api.example.com/api/v1` | Backend API base URL |
 | `VITE_SOCKET_URL` | `https://api.example.com` | Backend Socket.IO URL |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth web client ID | Enables the Google sign-in button |
 
 These are public frontend configuration values, not secrets.
 
@@ -136,10 +158,13 @@ These are public frontend configuration values, not secrets.
 Netlify hosts the static frontend; this Express + Socket.IO backend must run
 separately on a Node.js host that supports persistent WebSocket connections. Set
 its production environment variables (`MONGODB_URI`, JWT secrets, Cloudinary
-credentials, `NODE_ENV=production`) there, and set `CLIENT_URL` to the Netlify
-site's origin.
+credentials, `GOOGLE_CLIENT_ID`, `NODE_ENV=production`) there, and set
+`CLIENT_URL` to exactly `https://chatbuddy1.netlify.app`. The deployed backend
+currently allows a different frontend origin, so update this value on its host.
 
-For authentication cookies to work with the production `SameSite=Strict` setting,
-use a custom domain on the same site for both services (for example,
-`chat.example.com` for Netlify and `api.example.com` for the backend). Then set
-`VITE_API_URL` and `VITE_SOCKET_URL` to the backend's custom domain as shown above.
+Production cookies default to `SameSite=None; Secure` so the Netlify frontend can
+authenticate against the Render API. The backend allows the configured
+`CLIENT_URL` origins plus `https://chatbuddy1.netlify.app` and rejects state-changing
+requests from other browser origins. Browsers may restrict third-party cookies;
+same-site custom domains (for example, `chat.example.com` and `api.example.com`)
+are preferred. Set `COOKIE_SAME_SITE=strict` when using those custom domains.

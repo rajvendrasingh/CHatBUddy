@@ -3,6 +3,7 @@ import { body } from 'express-validator';
 import {
   register,
   login,
+  googleLogin,
   logout,
   logoutAll,
   refreshToken,
@@ -53,6 +54,14 @@ router.post(
   ],
   validate,
   login
+);
+
+router.post(
+  '/google',
+  authLimiter,
+  [body('credential').isString().isLength({ min: 1, max: 10000 }).withMessage('Google credential is required')],
+  validate,
+  googleLogin
 );
 
 router.post('/logout', protect, logout);

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Eye, EyeOff, MessageSquare, Mail, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext.jsx';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton.jsx';
 import toast from 'react-hot-toast';
 
 const schema = z.object({
@@ -15,8 +16,9 @@ const schema = z.object({
 
 const Login = () => {
   const [showPass, setShowPass] = useState(false);
-  const { login } = useAuth();
+  const { login, googleSignIn } = useAuth();
   const navigate = useNavigate();
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
@@ -29,6 +31,19 @@ const Login = () => {
       navigate('/chat');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed. Check your credentials.');
+    }
+  };
+
+  const onGoogleSuccess = async (credential) => {
+    setIsGoogleSubmitting(true);
+    try {
+      await googleSignIn(credential);
+      toast.success('Welcome to ChatBuddy!');
+      navigate('/chat');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -94,6 +109,19 @@ const Login = () => {
               {isSubmitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-text-secondary">
+            <div className="h-px flex-1 bg-dark-border" />
+            <span>or continue with</span>
+            <div className="h-px flex-1 bg-dark-border" />
+          </div>
+          <div className="flex justify-center">
+            <GoogleSignInButton
+              onSuccess={onGoogleSuccess}
+              onError={(error) => toast.error(error.message)}
+              disabled={isSubmitting || isGoogleSubmitting}
+            />
+          </div>
 
           <p className="text-center text-text-secondary text-sm mt-6">
             Don't have an account?{' '}

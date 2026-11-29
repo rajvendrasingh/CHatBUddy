@@ -34,6 +34,12 @@ export const AuthProvider = ({ children }) => {
     return data.data.user;
   };
 
+  const googleSignIn = async (credential) => {
+    const { data } = await authService.googleSignIn(credential);
+    setUser(data.data.user);
+    return data.data.user;
+  };
+
   const register = async (userData) => {
     const { data } = await authService.register(userData);
     setUser(data.data.user);
@@ -52,7 +58,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, fetchMe }}>
+    <AuthContext.Provider value={{ user, loading, login, googleSignIn, register, logout, updateUser, fetchMe }}>
       {children}
     </AuthContext.Provider>
   );

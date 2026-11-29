@@ -14,6 +14,15 @@ import { apiLimiter } from './middleware/rateLimiter.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
+const allowedOrigins = new Set(
+  [
+    ...(process.env.CLIENT_URL || '').split(','),
+    ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173']),
+    'https://chatbuddy1.netlify.app',
+  ]
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 
 // Security headers
 app.use(helmet({
@@ -22,11 +31,19 @@ app.use(helmet({
 
 // CORS
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
+
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && !allowedOrigins.has(origin) && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return res.status(403).json({ success: false, message: 'Origin not allowed' });
+  }
+  return next();
+});
 
 // Body parsing
 app.use(express.json({ limit: '10mb' }));

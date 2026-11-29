@@ -41,6 +41,12 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email'],
   },
+  googleId: {
+    type: String,
+    unique: true,
+    sparse: true,
+    select: false,
+  },
   passwordHash: {
     type: String,
     required: [true, 'Password is required'],

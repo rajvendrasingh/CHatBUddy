@@ -52,18 +52,27 @@ export const revokeAllUserTokens = async (userId) => {
 
 export const setAuthCookies = (res, accessToken, refreshToken) => {
   const isProduction = process.env.NODE_ENV === 'production';
+  const configuredSameSite = process.env.COOKIE_SAME_SITE?.toLowerCase();
+  const allowedSameSite = ['strict', 'lax', 'none'];
+
+  if (configuredSameSite && !allowedSameSite.includes(configuredSameSite)) {
+    throw new Error('COOKIE_SAME_SITE must be strict, lax, or none');
+  }
+
+  const sameSite = configuredSameSite || (isProduction ? 'none' : 'lax');
+  const secure = isProduction || sameSite === 'none';
 
   res.cookie('accessToken', accessToken, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    secure,
+    sameSite,
     maxAge: 15 * 60 * 1000, // 15 minutes
   });
 
   res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    secure,
+    sameSite,
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     path: '/api/v1/auth/refresh',
   });
