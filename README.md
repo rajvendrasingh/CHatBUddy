@@ -137,6 +137,21 @@ Key routes:
 
 ## Deployment
 
+### Frontend on Render
+
+Create a Render Static Site from this repository with branch `main`, root directory
+`client`, build command `npm install && npm run build`, and publish directory `dist`.
+Add a rewrite from `/*` to `/index.html` with status `200` so client-side routes work
+when opened directly.
+
+Set these build environment variables on the static site:
+
+| Variable | Example | Description |
+|---|---|---|
+| `VITE_API_URL` | `https://chatbuddy-1-tcr0.onrender.com/api/v1` | Backend API base URL |
+| `VITE_SOCKET_URL` | `https://chatbuddy-1-tcr0.onrender.com` | Backend Socket.IO URL |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth web client ID | Enables the Google sign-in button |
+
 ### Frontend on Netlify
 
 The root `netlify.toml` configures Netlify to build the Vite app from `client/` and
@@ -155,16 +170,15 @@ These are public frontend configuration values, not secrets.
 
 ### Backend
 
-Netlify hosts the static frontend; this Express + Socket.IO backend must run
-separately on a Node.js host that supports persistent WebSocket connections. Set
-its production environment variables (`MONGODB_URI`, JWT secrets, Cloudinary
-credentials, `GOOGLE_CLIENT_ID`, `NODE_ENV=production`) there, and set
-`CLIENT_URL` to exactly `https://chatbuddy1.netlify.app`. The deployed backend
-currently allows a different frontend origin, so update this value on its host.
+This Express + Socket.IO backend must run on a Node.js host that supports persistent
+WebSocket connections. Set its production environment variables (`MONGODB_URI`,
+JWT secrets, Cloudinary credentials, `GOOGLE_CLIENT_ID`, `NODE_ENV=production`) there.
+Set `CLIENT_URL` to the comma-separated, exact origins of the frontends you use, such
+as `https://chatbuddy1.netlify.app,https://chatbuddy-2-veem.onrender.com`.
 
-Production cookies default to `SameSite=None; Secure` so the Netlify frontend can
-authenticate against the Render API. The backend allows the configured
-`CLIENT_URL` origins plus `https://chatbuddy1.netlify.app` and rejects state-changing
-requests from other browser origins. Browsers may restrict third-party cookies;
-same-site custom domains (for example, `chat.example.com` and `api.example.com`)
-are preferred. Set `COOKIE_SAME_SITE=strict` when using those custom domains.
+Production cookies default to `SameSite=None; Secure` so separate frontend and API
+domains can authenticate. The backend allows configured `CLIENT_URL` origins plus
+`https://chatbuddy1.netlify.app` and rejects state-changing requests from other
+browser origins. Browsers may restrict third-party cookies; same-site custom domains
+(for example, `chat.example.com` and `api.example.com`) are preferred. Set
+`COOKIE_SAME_SITE=strict` when using those custom domains.

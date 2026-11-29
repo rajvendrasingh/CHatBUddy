@@ -6,12 +6,18 @@ import connectDB from './config/db.js';
 import initSocket from './sockets/index.js';
 
 const PORT = process.env.PORT || 5000;
+const clientOrigins = [
+  ...(process.env.CLIENT_URL || '').split(','),
+  ...(process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:5173', 'http://127.0.0.1:5173']),
+].map((origin) => origin.trim()).filter(Boolean);
 
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: clientOrigins,
     credentials: true,
     methods: ['GET', 'POST'],
   },
