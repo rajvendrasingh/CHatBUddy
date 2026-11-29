@@ -116,7 +116,30 @@ Key routes:
 
 ## Deployment
 
-1. Set `NODE_ENV=production` in server `.env`
-2. Set real `MONGODB_URI` (Atlas), `CLIENT_URL`, JWT secrets, Cloudinary creds
-3. Build client: `cd client && npm run build` — serve `dist/` with nginx or a static host
-4. Run server: `cd server && npm start`
+### Frontend on Netlify
+
+The root `netlify.toml` configures Netlify to build the Vite app from `client/` and
+rewrite client-side routes to `index.html`. Connect this repository to Netlify; the
+build settings are read from that file.
+
+Set these environment variables in the Netlify site settings before deploying:
+
+| Variable | Example | Description |
+|---|---|---|
+| `VITE_API_URL` | `https://api.example.com/api/v1` | Backend API base URL |
+| `VITE_SOCKET_URL` | `https://api.example.com` | Backend Socket.IO URL |
+
+These are public frontend configuration values, not secrets.
+
+### Backend
+
+Netlify hosts the static frontend; this Express + Socket.IO backend must run
+separately on a Node.js host that supports persistent WebSocket connections. Set
+its production environment variables (`MONGODB_URI`, JWT secrets, Cloudinary
+credentials, `NODE_ENV=production`) there, and set `CLIENT_URL` to the Netlify
+site's origin.
+
+For authentication cookies to work with the production `SameSite=Strict` setting,
+use a custom domain on the same site for both services (for example,
+`chat.example.com` for Netlify and `api.example.com` for the backend). Then set
+`VITE_API_URL` and `VITE_SOCKET_URL` to the backend's custom domain as shown above.

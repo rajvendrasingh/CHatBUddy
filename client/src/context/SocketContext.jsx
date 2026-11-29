@@ -27,7 +27,8 @@ export const SocketProvider = ({ children }) => {
       .find((row) => row.startsWith('accessToken='))
       ?.split('=')[1];
 
-    const socket = io(import.meta.env.VITE_SOCKET_URL || window.location.origin.replace('5173', '5000'), {
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || window.location.origin.replace('5173', '5000');
+    const socket = io(socketUrl, {
       withCredentials: true,
       auth: { token },
       transports: ['websocket', 'polling'],
